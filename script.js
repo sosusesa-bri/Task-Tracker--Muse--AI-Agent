@@ -464,6 +464,8 @@ function compareTasks(a, b) {
     if (byDueDate !== 0) return byDueDate;
   } else if (state.sort === "created") {
     if (b.createdAt !== a.createdAt) return b.createdAt - a.createdAt;
+  } else if (state.sort === "oldest") {
+    if (a.createdAt !== b.createdAt) return a.createdAt - b.createdAt;
   } else {
     const byDueDate = compareDueDates(a, b);
     if (byDueDate !== 0) return byDueDate;
