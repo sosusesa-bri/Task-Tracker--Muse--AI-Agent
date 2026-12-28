@@ -16,7 +16,15 @@ const STORAGE_KEYS = {
   theme: "donezo.theme.v1",
 };
 
-const CATEGORIES = ["Personal", "Work", "Study", "Health", "Finance", "Other"];
+const CATEGORIES = [
+  "Personal",
+  "Work",
+  "Study",
+  "Health",
+  "Finance",
+  "Shopping",
+  "Entertainment",
+  "Other"];
 const PRIORITIES = ["low", "medium", "high"];
 const PRIORITY_ORDER = { high: 0, medium: 1, low: 2 };
 const TITLE_MAX_LENGTH = 120;

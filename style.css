@@ -870,6 +870,8 @@ html[data-theme="dark"] .button-danger {
 .category-study { background: #0e9594; }
 .category-health { background: #4d9f5f; }
 .category-finance { background: #c08a1e; }
+.category-shopping { background: #db7093; }
+.category-entertainment { background: #9333ea; }
 .category-other { background: #a1a1aa; }
 
 .due-date.is-today {
