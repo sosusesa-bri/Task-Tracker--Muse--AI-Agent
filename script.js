@@ -466,6 +466,16 @@ function compareTasks(a, b) {
     if (b.createdAt !== a.createdAt) return b.createdAt - a.createdAt;
   } else if (state.sort === "oldest") {
     if (a.createdAt !== b.createdAt) return a.createdAt - b.createdAt;
+  } else if (state.sort === "az") {
+  return a.title.localeCompare(b.title, "en", {
+    sensitivity: "base",
+    numeric: true
+  });
+  } else if (state.sort === "za") {
+  return b.title.localeCompare(a.title, "en", {
+    sensitivity: "base",
+    numeric: true
+  });
   } else {
     const byDueDate = compareDueDates(a, b);
     if (byDueDate !== 0) return byDueDate;
