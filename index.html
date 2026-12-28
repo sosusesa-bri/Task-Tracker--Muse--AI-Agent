@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Donezo is a calm, lightweight daily task tracker that keeps your tasks private in your browser."
+    />
+    <meta name="theme-color" content="#fafafa" />
+    <title>Donezo — Daily Task Tracker</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Cpath d='M18 33l10 10 18-22' fill='none' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script>
+      // Apply the saved theme before first paint to avoid a flash of the wrong theme.
+      (function () {
+        try {
+          var saved = window.localStorage.getItem("donezo.theme.v1");
+          var theme =
+            saved === "dark" || saved === "light"
+              ? saved
+              : window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light";
+          document.documentElement.dataset.theme = theme;
+        } catch (error) {
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to tasks</a>
+
+    <div class="app">
+      <aside class="sidebar" id="sidebar" aria-label="Primary">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4.5 12.5 9.5 17.5 19.5 6.5" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">Donezo</span>
+            <span class="brand-tagline">Daily Task Tracker</span>
+          </span>
+          <button class="icon-button sidebar-close" id="sidebarClose" type="button" aria-label="Close navigation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <nav class="nav" aria-label="Task views">
+          <button class="nav-item is-active" type="button" data-view="all" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m12 2 9 4.9-9 4.9-9-4.9Z" />
+              <path d="m3 11.9 9 4.9 9-4.9" />
+              <path d="m3 16.9 9 4.9 9-4.9" />
+            </svg>
+            <span class="nav-label">All Tasks</span>
+            <span class="nav-count" data-count="all">0</span>
+          </button>
+          <button class="nav-item" type="button" data-view="today">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+            </svg>
+            <span class="nav-label">Today</span>
+            <span class="nav-count" data-count="today">0</span>
+          </button>
+          <button class="nav-item" type="button" data-view="upcoming">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <path d="M16 2v4M8 2v4M3 10h18" />
+            </svg>
+            <span class="nav-label">Upcoming</span>
+            <span class="nav-count" data-count="upcoming">0</span>
+          </button>
+          <button class="nav-item" type="button" data-view="completed">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="m8.5 12.5 2.5 2.5 5-5.5" />
+            </svg>
+            <span class="nav-label">Completed</span>
+            <span class="nav-count" data-count="completed">0</span>
+          </button>
+        </nav>
+
+        <section class="progress-panel" aria-labelledby="progressHeading">
+          <div class="progress-heading-row">
+            <p class="progress-title" id="progressHeading">Overall progress</p>
+            <span class="progress-percent" id="progressPercent">0%</span>
+          </div>
+          <div
+            class="progress-track"
+            id="progressTrack"
+            role="progressbar"
+            aria-label="Overall task completion"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <span class="progress-fill" id="progressFill"></span>
+          </div>
+          <p class="progress-summary" id="progressSummary">No tasks yet</p>
+          <p class="progress-counts">
+            <span><strong id="activeCount">0</strong> active</span>
+            <span aria-hidden="true">·</span>
+            <span><strong id="completedCount">0</strong> completed</span>
+          </p>
+        </section>
+
+        <div class="sidebar-footer">
+          <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden>
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+            </svg>
+            <span id="themeToggleLabel">Dark mode</span>
+          </button>
+          <p class="privacy-note">Tasks stay in this browser.</p>
+        </div>
+      </aside>
+
+      <div class="sidebar-scrim" id="sidebarScrim" hidden></div>
+
+      <main class="main" id="main-content" tabindex="-1">
+        <div class="main-inner">
+          <header class="topbar">
+            <button
+              class="icon-button menu-button"
+              id="menuButton"
+              type="button"
+              aria-label="Open navigation"
+              aria-controls="sidebar"
+              aria-expanded="false"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+            <div class="page-heading">
+              <h1 id="viewTitle">All Tasks</h1>
+              <p id="viewSubtitle">Everything on your plate, in one place.</p>
+            </div>
+            <button class="button button-primary add-task-button" id="addTaskButton" type="button" aria-label="Add Task">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span>Add Task</span>
+            </button>
+          </header>
+
+          <div class="storage-banner" id="storageBanner" role="alert" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+              <path d="M12 9v4M12 17h.01" />
+            </svg>
+            <p id="storageBannerText"></p>
+            <button class="icon-button" id="storageBannerDismiss" type="button" aria-label="Dismiss storage notice">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <section class="toolbar" aria-label="Search, filter, and sort tasks">
+            <div class="search-field">
+              <label class="visually-hidden" for="searchInput">Search tasks</label>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <input
+                id="searchInput"
+                type="search"
+                placeholder="Search tasks"
+                autocomplete="off"
+                maxlength="120"
+              />
+              <kbd aria-hidden="true">/</kbd>
+            </div>
+
+            <div class="filter-grid">
+              <div class="field">
+                <label for="categoryFilter">Category</label>
+                <select id="categoryFilter">
+                  <option value="all">All categories</option>
+                  <option value="Personal">Personal</option>
+                  <option value="Work">Work</option>
+                  <option value="Study">Study</option>
+                  <option value="Health">Health</option>
+                  <option value="Finance">Finance</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="priorityFilter">Priority</label>
+                <select id="priorityFilter">
+                  <option value="all">All priorities</option>
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="statusFilter">Status</label>
+                <select id="statusFilter">
+                  <option value="all">All statuses</option>
+                  <option value="active">Active</option>
+                  <option value="completed">Completed</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="dateFilter">Due date</label>
+                <select id="dateFilter">
+                  <option value="all">All dates</option>
+                  <option value="today">Today</option>
+                  <option value="tomorrow">Tomorrow</option>
+                  <option value="week">This week</option>
+                  <option value="overdue">Overdue</option>
+                  <option value="nodate">No date</option>
+                  <option value="custom">Custom date</option>
+                </select>
+              </div>
+
+              <div class="field" id="customDateField" hidden>
+                <label for="customDateInput">Custom date</label>
+                <input id="customDateInput" type="date" />
+              </div>
+
+              <div class="field">
+                <label for="sortSelect">Sort by</label>
+                <select id="sortSelect">
+                  <option value="due">Due date</option>
+                  <option value="priority">Priority</option>
+                  <option value="created">Newest first</option>
+                </select>
+              </div>
+
+              <button class="button button-secondary reset-button" id="resetFiltersButton" type="button" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 2.6-6.4L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+                <span>Reset</span>
+              </button>
+            </div>
+          </section>
+
+          <div class="list-summary-row">
+            <p class="list-summary" id="listSummary" aria-live="polite">No tasks</p>
+            <p class="keyboard-hint"><kbd>N</kbd> new task</p>
+          </div>
+
+          <section class="task-panel" aria-label="Task list">
+            <ul class="task-list" id="taskList"></ul>
+
+            <div class="empty-state" id="emptyState" hidden>
+              <span class="empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="m8.5 12.5 2.5 2.5 5-5.5" />
+                </svg>
+              </span>
+              <h2 id="emptyTitle">No tasks yet</h2>
+              <p id="emptyText">Add your first task and Donezo will keep it here for you.</p>
+              <button class="button button-primary" id="emptyActionButton" type="button">Add Task</button>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <dialog class="dialog" id="taskDialog" aria-labelledby="taskDialogTitle">
+      <form id="taskForm" novalidate>
+        <div class="dialog-header">
+          <div>
+            <h2 id="taskDialogTitle">Add Task</h2>
+            <p id="taskDialogSubtitle">Capture it now, decide the details as you go.</p>
+          </div>
+          <button class="icon-button" id="taskDialogClose" type="button" aria-label="Close task form">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="dialog-body">
+          <p class="form-error" id="taskFormError" role="alert" hidden></p>
+
+          <div class="form-field">
+            <div class="label-row">
+              <label for="taskTitle">Title <span aria-hidden="true">*</span></label>
+              <span class="char-count" id="titleCount">0 / 120</span>
+            </div>
+            <input
+              id="taskTitle"
+              name="title"
+              type="text"
+              maxlength="120"
+              autocomplete="off"
+              placeholder="What needs to be done?"
+              required
+            />
+          </div>
+
+          <div class="form-field">
+            <div class="label-row">
+              <label for="taskDescription">Description</label>
+              <span class="char-count" id="descriptionCount">0 / 1000</span>
+            </div>
+            <textarea
+              id="taskDescription"
+              name="description"
+              rows="4"
+              maxlength="1000"
+              placeholder="Add notes, links, or context (optional)"
+            ></textarea>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="taskCategory">Category</label>
+              <select id="taskCategory" name="category">
+                <option value="Personal">Personal</option>
+                <option value="Work">Work</option>
+                <option value="Study">Study</option>
+                <option value="Health">Health</option>
+                <option value="Finance">Finance</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="taskDueDate">Due date</label>
+              <input id="taskDueDate" name="dueDate" type="date" />
+            </div>
+          </div>
+
+          <fieldset class="form-field priority-fieldset">
+            <legend>Priority</legend>
+            <div class="priority-options">
+              <label class="priority-option">
+                <input type="radio" name="priority" value="low" />
+                <span><span class="priority-dot priority-dot-low" aria-hidden="true"></span>Low</span>
+              </label>
+              <label class="priority-option">
+                <input type="radio" name="priority" value="medium" checked />
+                <span><span class="priority-dot priority-dot-medium" aria-hidden="true"></span>Medium</span>
+              </label>
+              <label class="priority-option">
+                <input type="radio" name="priority" value="high" />
+                <span><span class="priority-dot priority-dot-high" aria-hidden="true"></span>High</span>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="dialog-footer">
+          <button class="button button-secondary" id="taskCancelButton" type="button">Cancel</button>
+          <button class="button button-primary" id="taskSaveButton" type="submit">Add Task</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="dialog dialog-small" id="deleteDialog" aria-labelledby="deleteDialogTitle" aria-describedby="deleteDialogText">
+      <div class="dialog-header">
+        <div>
+          <h2 id="deleteDialogTitle">Delete this task?</h2>
+          <p id="deleteDialogText">This action cannot be undone.</p>
+        </div>
+        <button class="icon-button" id="deleteDialogClose" type="button" aria-label="Cancel deletion">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="delete-task-name" id="deleteTaskName"></p>
+      <div class="dialog-footer">
+        <button class="button button-secondary" id="deleteCancelButton" type="button">Cancel</button>
+        <button class="button button-danger" id="deleteConfirmButton" type="button">Delete Task</button>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 6 9 17l-5-5" />
+      </svg>
+      <span id="toastText"></span>
+      <button class="icon-button toast-close" id="toastClose" type="button" aria-label="Dismiss notification">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <script src="script.js" defer></script>
+  </body>
+</html>
